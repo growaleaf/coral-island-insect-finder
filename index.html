@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coral Island: Insect Finder &amp; Sell Price Reference</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #4c8c6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], select {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    flex: 1 1 200px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  td.num, th.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  .reset-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-btn:hover {
+    border-color: var(--accent);
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Coral Island: Insect Finder &amp; Sell Price Reference</h1>
+  <p class="sub">Net raised, insect about to flee. Filter to what's catchable right now and see what it sells for.</p>
+
+  <div class="panel">
+    <h2>Catchable now</h2>
+    <div class="controls">
+      <div>
+        <label for="season-filter">Season</label>
+        <select id="season-filter">
+          <option value="">Any season</option>
+        </select>
+      </div>
+      <div>
+        <label for="time-filter">Time</label>
+        <select id="time-filter">
+          <option value="">Any time</option>
+        </select>
+      </div>
+      <div>
+        <label for="weather-filter">Weather</label>
+        <select id="weather-filter">
+          <option value="">Any weather</option>
+        </select>
+      </div>
+      <div>
+        <label for="area-filter">Area</label>
+        <select id="area-filter">
+          <option value="">Any area</option>
+        </select>
+      </div>
+      <div style="flex: 0 0 auto; align-self: flex-end;">
+        <button type="button" class="reset-btn" id="reset-btn">Reset filters</button>
+      </div>
+    </div>
+    <table id="catch-table">
+      <thead>
+        <tr>
+          <th>Insect</th>
+          <th class="num">Sell Price</th>
+          <th>Rarity</th>
+          <th>Season</th>
+          <th>Time</th>
+          <th>Weather</th>
+          <th>Area</th>
+        </tr>
+      </thead>
+      <tbody id="catch-tbody"></tbody>
+    </table>
+    <div id="catch-empty" class="empty" style="display:none;">No insects match this filter combination.</div>
+  </div>
+
+  <div class="panel">
+    <h2>All insects</h2>
+    <div class="controls">
+      <div style="flex: 1 1 100%;">
+        <label for="search-input">Search by name</label>
+        <input type="text" id="search-input" placeholder="e.g. Tarantula">
+      </div>
+    </div>
+    <table id="insect-table">
+      <thead>
+        <tr>
+          <th data-key="name">Name<span class="arrow"></span></th>
+          <th class="num" data-key="num">#<span class="arrow"></span></th>
+          <th data-key="seasonLabel">Season<span class="arrow"></span></th>
+          <th data-key="time">Time<span class="arrow"></span></th>
+          <th data-key="weatherLabel">Weather<span class="arrow"></span></th>
+          <th data-key="areaLabel">Area<span class="arrow"></span></th>
+          <th data-key="rarity">Rarity<span class="arrow"></span></th>
+          <th class="num" data-key="basePrice">Base Sell Price<span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="insect-tbody"></tbody>
+    </table>
+    <div id="insect-empty" class="empty" style="display:none;">No insects match this search.</div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: bloxodes.com, "All 53 Insects and How to Catch Them in Coral Island" (https://bloxodes.com/wiki/coral-island/insects). Fetched 2026-12-03; page itself says "Updated on November 18, 2026".</p>
+    <p>53 insects parsed. Base sell price only -- quality can change the actual price. Single source; verify in game.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  function uniqueSorted(arr) {
+    return Array.from(new Set(arr)).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  function isAllDay(timeValue) {
+    return timeValue.toLowerCase() === "all day";
+  }
+
+  // ---- Catchable-now filter ----
+
+  var seasonFilter = document.getElementById("season-filter");
+  var timeFilter = document.getElementById("time-filter");
+  var weatherFilter = document.getElementById("weather-filter");
+  var areaFilter = document.getElementById("area-filter");
+  var resetBtn = document.getElementById("reset-btn");
+  var catchTbody = document.getElementById("catch-tbody");
+  var catchEmpty = document.getElementById("catch-empty");
+
+  var allSeasons = uniqueSorted(INSECTS.reduce(function (acc, i) { return acc.concat(i.seasons); }, []));
+  var allTimes = uniqueSorted(INSECTS.map(function (i) { return i.time; }));
+  var allWeathers = uniqueSorted(INSECTS.reduce(function (acc, i) { return acc.concat(i.weathers); }, []));
+  var allAreas = uniqueSorted(INSECTS.reduce(function (acc, i) { return acc.concat(i.areas); }, []));
+
+  function fillSelect(sel, values) {
+    values.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  }
+
+  fillSelect(seasonFilter, allSeasons);
+  fillSelect(timeFilter, allTimes);
+  fillSelect(weatherFilter, allWeathers);
+  fillSelect(areaFilter, allAreas);
+
+  function matchesSeason(i, val) {
+    if (!val) return true;
+    return i.seasons.indexOf(val) !== -1;
+  }
+
+  function matchesTime(i, val) {
+    if (!val) return true;
+    return isAllDay(i.time) || i.time === val;
+  }
+
+  function matchesWeather(i, val) {
+    if (!val) return true;
+    return i.weathers.indexOf(val) !== -1;
+  }
+
+  function matchesArea(i, val) {
+    if (!val) return true;
+    return i.areas.indexOf(val) !== -1;
+  }
+
+  function renderCatch() {
+    var season = seasonFilter.value;
+    var time = timeFilter.value;
+    var weather = weatherFilter.value;
+    var area = areaFilter.value;
+
+    var rows = INSECTS.filter(function (i) {
+      return matchesSeason(i, season) && matchesTime(i, time) && matchesWeather(i, weather) && matchesArea(i, area);
+    });
+
+    rows = rows.slice().sort(function (a, b) { return b.basePrice - a.basePrice; });
+
+    catchTbody.innerHTML = "";
+    if (rows.length === 0) {
+      catchEmpty.style.display = "block";
+      return;
+    }
+    catchEmpty.style.display = "none";
+
+    rows.forEach(function (i) {
+      var tr = document.createElement("tr");
+      appendCell(tr, i.name);
+      appendCell(tr, i.basePrice + "g", "num");
+      appendCell(tr, i.rarity);
+      appendCell(tr, i.seasonLabel);
+      appendCell(tr, i.time);
+      appendCell(tr, i.weatherLabel);
+      appendCell(tr, i.areaLabel);
+      catchTbody.appendChild(tr);
+    });
+  }
+
+  function appendCell(tr, text, cls) {
+    var td = document.createElement("td");
+    if (cls) td.className = cls;
+    td.textContent = text;
+    tr.appendChild(td);
+  }
+
+  seasonFilter.addEventListener("change", renderCatch);
+  timeFilter.addEventListener("change", renderCatch);
+  weatherFilter.addEventListener("change", renderCatch);
+  areaFilter.addEventListener("change", renderCatch);
+  resetBtn.addEventListener("click", function () {
+    seasonFilter.value = "";
+    timeFilter.value = "";
+    weatherFilter.value = "";
+    areaFilter.value = "";
+    renderCatch();
+  });
+
+  renderCatch();
+
+  // ---- All-insects table ----
+
+  var insectTbody = document.getElementById("insect-tbody");
+  var insectEmpty = document.getElementById("insect-empty");
+  var searchInput = document.getElementById("search-input");
+  var headers = document.querySelectorAll("#insect-table th[data-key]");
+
+  var sortKey = "num";
+  var sortDir = 1;
+
+  function currentInsectRows() {
+    var q = searchInput.value.trim().toLowerCase();
+    var rows = INSECTS.filter(function (i) {
+      return q.length === 0 || i.name.toLowerCase().indexOf(q) !== -1;
+    });
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      if (typeof av === "string") {
+        return sortDir * av.localeCompare(bv);
+      }
+      return sortDir * (av - bv);
+    });
+    return rows;
+  }
+
+  function renderInsectTable() {
+    var rows = currentInsectRows();
+    insectTbody.innerHTML = "";
+    if (rows.length === 0) {
+      insectEmpty.style.display = "block";
+      return;
+    }
+    insectEmpty.style.display = "none";
+
+    rows.forEach(function (i) {
+      var tr = document.createElement("tr");
+      appendCell(tr, i.name);
+      appendCell(tr, i.num, "num");
+      appendCell(tr, i.seasonLabel);
+      appendCell(tr, i.time);
+      appendCell(tr, i.weatherLabel);
+      appendCell(tr, i.areaLabel);
+      appendCell(tr, i.rarity);
+      appendCell(tr, i.basePrice + "g", "num");
+      insectTbody.appendChild(tr);
+    });
+  }
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = key === "name" || key === "num" ? 1 : -1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = sortDir === 1 ? "↑" : "↓";
+      renderInsectTable();
+    });
+  });
+
+  searchInput.addEventListener("input", renderInsectTable);
+
+  renderInsectTable();
+})();
+</script>
+</body>
+</html>
